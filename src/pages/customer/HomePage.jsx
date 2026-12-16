@@ -1,0 +1,125 @@
+import { ArrowDown, ArrowRight, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { projects, studio } from '@/features/portfolio/content';
+import { PortfolioGallery } from '@/features/portfolio/PortfolioGallery';
+import { ServicesSection } from './ServicesPage';
+import { TeamSection } from './TeamPage';
+
+const sampleReviews = [
+  { id: 'portfolio', name: 'Nguyễn Minh Ngọc', rating: 5 },
+  { id: 'mobile', name: 'Phạm Gia Bảo', rating: 4 },
+  { id: 'language', name: 'Trần Khánh Linh', rating: 5 },
+];
+
+function Hero() {
+  const { t } = useTranslation();
+
+  return (
+    <section className="studio-hero" aria-labelledby="studio-hero-title">
+      <img className="studio-hero-image" src={studio.hero} alt="" fetchPriority="high" />
+      <div className="studio-container studio-hero-inner">
+        <div className="studio-hero-copy">
+          <h1 id="studio-hero-title" className="studio-display">{t('hero.title')} <em>{t('hero.emphasis')}</em></h1>
+          <p className="studio-hero-description">{t('hero.description')}</p>
+        </div>
+        <div className="studio-hero-bottom">
+          <a href="#about" className="studio-hero-scroll studio-mono"><ArrowDown size={15} aria-hidden="true" /> {t('hero.scroll')}</a>
+          <span className="studio-film-corner" aria-hidden="true" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  const { t } = useTranslation();
+  const services = t('about.services', { returnObjects: true });
+
+  return (
+    <section className="studio-about" id="about" aria-labelledby="studio-about-title">
+      <div className="studio-container studio-about-inner">
+        <div className="studio-about-copy">
+          <p className="studio-eyebrow">{t('about.label')}</p>
+          <h2 id="studio-about-title" className="studio-display">{t('about.title')} <em>{t('about.emphasis')}</em></h2>
+          <p className="studio-description">{t('about.description')}</p>
+          <ul className="studio-services">
+            {services.map((service) => <li className="studio-mono" key={service}>{service}</li>)}
+          </ul>
+        </div>
+        <figure className="studio-about-image">
+          <img src={studio.about} alt={t('about.caption')} loading="lazy" />
+        </figure>
+      </div>
+    </section>
+  );
+}
+
+function Work() {
+  const { t } = useTranslation();
+
+  return (
+    <section className="studio-work" id="work" aria-labelledby="studio-work-title">
+      <div className="studio-container">
+        <PortfolioGallery projects={projects}>
+          <div>
+            <p className="studio-eyebrow">{t('work.label')}</p>
+            <h2 id="studio-work-title" className="studio-display">{t('work.title')} <em>{t('work.emphasis')}</em></h2>
+          </div>
+        </PortfolioGallery>
+      </div>
+    </section>
+  );
+}
+
+function Reviews() {
+  const { t } = useTranslation();
+  const cards = sampleReviews.map(({ id, name, rating }) => (
+    <li key={id}>
+      <figure className="flex h-full flex-col gap-4 rounded-xl border border-(--studio-line) bg-(--studio-warm) p-6">
+        <div className="flex gap-1 text-(--studio-accent)" role="img" aria-label={t('reviews.rating', { rating })}>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <Star key={star} size={16} aria-hidden="true" className={star <= rating ? 'fill-current' : 'opacity-40'} />
+          ))}
+        </div>
+        <blockquote className="leading-relaxed">{t(`reviews.quotes.${id}`)}</blockquote>
+        <figcaption className="mt-auto pt-2 text-sm font-semibold">{name}</figcaption>
+      </figure>
+    </li>
+  ));
+
+  return (
+    <section id="reviews" className="py-[clamp(62px,8vw,116px)]" aria-labelledby="studio-reviews-title">
+      <div className="studio-container">
+        <p className="studio-eyebrow">{t('reviews.sampleLabel')}</p>
+        <h2 id="studio-reviews-title" className="studio-display">{t('reviews.title')} <em>{t('reviews.emphasis')}</em></h2>
+        <div className="studio-reviews-strip">
+          <div className="studio-reviews-track">
+            <ul className="studio-reviews-list">{cards}</ul>
+            <ul className="studio-reviews-list" aria-hidden="true">{cards}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const { t } = useTranslation();
+
+  return (
+    <section className="studio-contact" id="contact" aria-labelledby="studio-contact-title">
+      <div className="studio-container studio-contact-inner">
+        <div>
+          <p className="studio-eyebrow">{t('contact.label')}</p>
+          <h2 id="studio-contact-title" className="studio-display">{t('contact.title')} <em>{t('contact.emphasis')}</em></h2>
+          <p className="studio-description">{t('contact.description')}</p>
+        </div>
+        <a className="studio-button studio-button-paper" href={`mailto:${studio.email}`}>{t('contact.action')} <ArrowRight size={18} aria-hidden="true" /></a>
+      </div>
+    </section>
+  );
+}
+
+export default function HomePage() {
+  return <><Hero /><About /><ServicesSection /><Work /><TeamSection /><Reviews /><Contact /></>;
+}
