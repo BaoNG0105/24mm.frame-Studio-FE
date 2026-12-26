@@ -6,6 +6,7 @@ import PortfolioLayout from '@/layouts/CustomerLayout/PortfolioLayout';
 import AuthPage from '@/pages/auth/AuthPage';
 import HomePage from '@/pages/customer/HomePage';
 import MemberPage from '@/pages/customer/MemberPage';
+import ProfilePage from '@/pages/customer/ProfilePage';
 import ProjectsPage from '@/pages/customer/ProjectsPage';
 import ServicesPage, { ServiceDetailPage } from '@/pages/customer/ServicesPage';
 import TeamPage from '@/pages/customer/TeamPage';
@@ -35,6 +36,7 @@ export default function AppRouter() {
         <Route path={routes.projects} element={<ProjectsPage />} />
         <Route path={routes.team} element={<TeamPage />} />
         <Route path={routes.member} element={<MemberPage />} />
+        <Route path={routes.profile} element={<ProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

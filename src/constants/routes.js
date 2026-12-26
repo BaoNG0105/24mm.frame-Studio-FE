@@ -5,6 +5,7 @@ export const routes = {
   projects: '/projects',
   team: '/team',
   member: '/team/:memberId',
+  profile: '/profile',
   login: '/login',
   register: '/register',
 };
