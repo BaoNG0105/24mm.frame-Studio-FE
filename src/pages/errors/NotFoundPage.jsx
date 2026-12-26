@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import notFoundBackground from '@/assets/images/404.png';
+import notFoundMobileBackground from '@/assets/images/404-mo.png';
 import { routes } from '@/constants/routes';
 
 export default function NotFoundPage() {
@@ -10,10 +11,13 @@ export default function NotFoundPage() {
   return (
     <section
       aria-labelledby="not-found-title"
-      className="flex min-h-[calc(100dvh-74px)] flex-col items-center justify-end gap-3 bg-[#fcf6f3] bg-cover bg-center bg-no-repeat px-4 pb-[clamp(1.5rem,6dvh,4rem)] text-center max-[690px]:min-h-[calc(100dvh-62px)]"
-      style={{ backgroundImage: `url(${notFoundBackground})` }}
+      className="relative isolate flex min-h-[calc(100dvh-74px)] flex-col items-center justify-end bg-[#fcf6f3] px-4 pb-[clamp(1.5rem,6dvh,4rem)] text-center max-[690px]:min-h-[calc(100dvh-62px)]"
     >
-      <h1 id="not-found-title" className="rounded-md bg-[#fcf6f3]/95 px-4 py-2 text-xl font-semibold text-[#141210] landscape:sr-only">
+      <picture className="absolute inset-0 -z-10" aria-hidden="true">
+        <source media="(orientation: portrait)" srcSet={notFoundMobileBackground} />
+        <img className="h-full w-full object-cover object-center" src={notFoundBackground} alt="" />
+      </picture>
+      <h1 id="not-found-title" className="sr-only">
         404 · {t('notFound.title')}
       </h1>
       <Link

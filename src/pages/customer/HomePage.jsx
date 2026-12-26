@@ -33,7 +33,6 @@ function Hero() {
 
 function About() {
   const { t } = useTranslation();
-  const services = t('about.services', { returnObjects: true });
 
   return (
     <section className="studio-about" id="about" aria-labelledby="studio-about-title">
@@ -42,9 +41,6 @@ function About() {
           <p className="studio-eyebrow">{t('about.label')}</p>
           <h2 id="studio-about-title" className="studio-display">{t('about.title')} <em>{t('about.emphasis')}</em></h2>
           <p className="studio-description">{t('about.description')}</p>
-          <ul className="studio-services">
-            {services.map((service) => <li className="studio-mono" key={service}>{service}</li>)}
-          </ul>
         </div>
         <figure className="studio-about-image">
           <img src={studio.about} alt={t('about.caption')} loading="lazy" />

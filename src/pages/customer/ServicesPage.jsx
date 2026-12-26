@@ -9,7 +9,7 @@ function ServiceCards() {
   const { t } = useTranslation();
 
   return (
-    <ul className="grid auto-cols-[minmax(225px,70%)] grid-flow-col gap-3 overflow-x-auto px-2 pt-5 pb-4 lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible lg:px-0">
+    <ul className="isolate grid auto-cols-[minmax(225px,70%)] grid-flow-col gap-3 overflow-x-auto px-2 pt-5 pb-4 lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible lg:px-0">
       {services.map(({ id, image }) => (
         <li key={id}>
           <Link className="group relative block rounded-lg hover:z-10 focus-visible:z-10" to={serviceLink(id)}>
@@ -17,7 +17,7 @@ function ServiceCards() {
               <img src={image} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0 motion-safe:transition-[filter] motion-safe:duration-300" />
               <span className="absolute inset-0 -z-10 bg-linear-to-t from-black/95 via-black/30 to-transparent" aria-hidden="true" />
               <span className="flex w-full items-end justify-between gap-2">
-                <span className="min-w-0 font-semibold [overflow-wrap:anywhere] xl:text-lg">{t(`services.items.${id}.name`)}</span>
+                <span className="min-w-0 font-semibold wrap-anywhere xl:text-lg">{t(`services.items.${id}.name`)}</span>
                 <span className="grid size-8 shrink-0 place-items-center rounded-full border border-white/60">
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </span>
