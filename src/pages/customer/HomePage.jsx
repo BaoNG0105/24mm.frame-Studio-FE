@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import heroImage from '@/assets/images/hero.png';
 import { projects, studio } from '@/features/portfolio/content';
 import { PortfolioGallery } from '@/features/portfolio/PortfolioGallery';
 import { ServicesSection } from './ServicesPage';
@@ -16,7 +17,7 @@ function Hero() {
 
   return (
     <section className="studio-hero" aria-labelledby="studio-hero-title">
-      <img className="studio-hero-image" src={studio.hero} alt="" fetchPriority="high" />
+      <img className="studio-hero-image" src={heroImage} alt="" fetchPriority="high" />
       <div className="studio-container studio-hero-inner">
         <div className="studio-hero-copy">
           <h1 id="studio-hero-title" className="studio-display">{t('hero.title')} <em>{t('hero.emphasis')}</em></h1>

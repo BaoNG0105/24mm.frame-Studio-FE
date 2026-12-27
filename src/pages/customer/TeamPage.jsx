@@ -1,8 +1,9 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import teamCover from '@/assets/images/members.jpg';
 import { memberLink } from '@/constants/routes';
-import { members, studio } from '@/features/portfolio/content';
+import { members } from '@/features/portfolio/content';
 
 function MemberGrid({ marquee = false }) {
   const { t } = useTranslation();
@@ -55,10 +56,10 @@ export default function TeamPage() {
     <section id="team" className="bg-(--studio-warm)" aria-labelledby="studio-team-title">
       <div className="relative isolate grid min-h-[clamp(210px,26vw,360px)] place-items-center overflow-hidden bg-[#141210] px-6 py-10 text-center text-white">
         <img
-          src={studio.hero}
+          src={teamCover}
           alt=""
           fetchPriority="high"
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_28%]"
         />
         <div className="absolute inset-0 -z-10 bg-black/60" aria-hidden="true" />
         <h1 id="studio-team-title" className="studio-display">{t('nav.team')}</h1>

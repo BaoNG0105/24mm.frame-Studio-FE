@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Circle, Eye, EyeOff } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { routes } from '@/constants/routes';
+import { showToast } from '@/lib/alerts';
 import { useAuthStore } from '@/stores/authStore';
 import { login, register } from './authApi';
 import { emptyRegistration, getLatestBirthDate, getPasswordRequirements, getPasswordStrength, validateRegistration } from './registrationValidation';
@@ -26,10 +27,8 @@ const strengthLevels = [
 export default function AuthForm({ mode }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation();
   const setAuth = useAuthStore((state) => state.setAuth);
   const [showPassword, setShowPassword] = useState(false);
-  const [feedback, setFeedback] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [formValues, setFormValues] = useState(emptyAuthFields);
   const [touchedFields, setTouchedFields] = useState({});
@@ -132,7 +131,6 @@ export default function AuthForm({ mode }) {
 
     const request = new AbortController();
     pendingRequest.current = request;
-    setFeedback(null);
     setSubmitting(true);
 
     try {
@@ -148,28 +146,34 @@ export default function AuthForm({ mode }) {
         }, { signal: request.signal });
         if (request.signal.aborted) return;
         if (!user?.id) {
-          setFeedback('requestError');
+          showToast('error', t('auth.requestError'));
           return;
         }
-        navigate(routes.login, { replace: true, state: { registerSuccess: true } });
+        navigate(routes.login, { replace: true });
+        showToast('success', t('auth.registerSuccess'));
         return;
       }
 
       const session = await login({ identifier: values.get('identifier').trim(), password }, { signal: request.signal });
       if (request.signal.aborted) return;
-      if (!session?.user || typeof session.accessToken !== 'string' || !session.accessToken) {
-        setFeedback('requestError');
+      if (
+        !session?.user
+        || typeof session.accessToken !== 'string'
+        || !session.accessToken
+        || !Number.isFinite(session.expiresIn)
+        || session.expiresIn <= 0
+      ) {
+        showToast('error', t('auth.requestError'));
         return;
       }
-      setAuth(session.user, session.accessToken);
+      setAuth(session.user, session.accessToken, session.expiresIn);
       navigate(routes.home, { replace: true });
     } catch (error) {
       if (request.signal.aborted) return;
-      if (error?.code === 'ERR_BAD_OPTION_VALUE') {
-        setFeedback('configurationError');
-      } else {
-        setFeedback(errorKeys[error?.response?.status] || 'requestError');
-      }
+      const message = error?.code === 'ERR_BAD_OPTION_VALUE'
+        ? 'configurationError'
+        : errorKeys[error?.response?.status] || 'requestError';
+      showToast('error', t(`auth.${message}`));
     } finally {
       pendingRequest.current = null;
       if (!request.signal.aborted) setSubmitting(false);
@@ -181,7 +185,7 @@ export default function AuthForm({ mode }) {
       <h1 id="auth-title" className={`font-serif font-bold tracking-tight ${isRegister ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'}`}>{title}</h1>
       <p className={`${isRegister ? 'mt-2' : 'mt-3'} text-sm leading-relaxed ${mutedClass}`}>{t(`auth.${mode}.description`)}</p>
 
-      <form className={isRegister ? 'mt-5 grid items-start gap-3 @xs:grid-cols-2' : 'mt-8 grid gap-5'} aria-busy={submitting} noValidate onSubmit={handleSubmit} onChange={() => setFeedback(null)}>
+      <form className={isRegister ? 'mt-5 grid items-start gap-3 @xs:grid-cols-2' : 'mt-8 grid gap-5'} aria-busy={submitting} noValidate onSubmit={handleSubmit}>
         {isRegister && (
           <div className={`${labelClass} @xs:col-span-2`}>
             <label htmlFor="auth-full-name">{t('auth.fullName')}{requiredMark}</label>
@@ -322,12 +326,6 @@ export default function AuthForm({ mode }) {
         <Button type="submit" disabled={submitting || !formValid} className={`${isRegister ? 'h-10 @xs:col-span-2' : 'h-12'} w-full cursor-pointer rounded-full bg-[#c23b0b] font-semibold text-white hover:bg-[#a9310a] disabled:opacity-40`}>
           {submitting ? t('auth.submitting') : title}
         </Button>
-        {!isRegister && location.state?.registerSuccess && !feedback && (
-          <p role="status" className={`text-sm ${mutedClass}`}>{t('auth.registerSuccess')}</p>
-        )}
-        {feedback && (
-          <p role="alert" className="text-sm text-[#ad3309] @xs:col-span-2 dark:text-[#ff986d]">{t(`auth.${feedback}`)}</p>
-        )}
       </form>
 
       <p className={`${isRegister ? 'mt-4' : 'mt-6'} text-center text-sm ${mutedClass}`}>

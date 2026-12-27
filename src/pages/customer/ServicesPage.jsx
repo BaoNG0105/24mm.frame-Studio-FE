@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import servicesCover from '@/assets/images/services.jpg';
 import { routes, sectionLink, serviceLink } from '@/constants/routes';
-import { services, studio } from '@/features/portfolio/content';
+import { services } from '@/features/portfolio/content';
 import NotFoundPage from '@/pages/errors/NotFoundPage';
 
 function ServiceCards() {
@@ -50,7 +51,7 @@ export default function ServicesPage() {
   return (
     <section className="bg-(--studio-warm)" aria-labelledby="studio-services-title">
       <div className="relative isolate grid min-h-[clamp(210px,26vw,360px)] place-items-center overflow-hidden bg-[#141210] px-6 py-10 text-center text-white">
-        <img src={studio.hero} alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <img src={servicesCover} alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-black/60" aria-hidden="true" />
         <h1 id="studio-services-title" className="studio-display">{t('nav.services')}</h1>
       </div>
