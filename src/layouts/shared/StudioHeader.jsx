@@ -114,11 +114,20 @@ export default function StudioHeader({ overlayOnTop = false }) {
           {user ? (
             <DropdownMenu onOpenChange={(open) => { if (open) closeMenu(); }}>
               <DropdownMenuTrigger
-                className="inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#c23b0b] font-semibold text-white hover:bg-[#a9310a] min-[691px]:size-10"
+                className="relative inline-grid size-8 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full bg-[#c23b0b] font-semibold text-white hover:bg-[#a9310a] min-[691px]:size-10"
                 aria-label={t('auth.accountMenu')}
                 title={accountName || t('auth.accountMenu')}
               >
                 {accountInitial}
+                {user.avatarUrl && (
+                  <img
+                    key={user.avatarUrl}
+                    src={user.avatarUrl}
+                    alt=""
+                    className="absolute inset-0 size-full object-cover"
+                    onError={(event) => { event.currentTarget.hidden = true; }}
+                  />
+                )}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={8} className="min-w-40">
                 <DropdownMenuItem render={<Link to={routes.profile} />}>

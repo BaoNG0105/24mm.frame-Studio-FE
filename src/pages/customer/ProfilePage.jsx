@@ -1,17 +1,27 @@
+import { CalendarDays, Pencil, Settings, Trash2, Upload, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { PageLoader } from '@/components/ui/page-loader';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { routes } from '@/constants/routes';
 import { getLatestBirthDate } from '@/features/auth/registrationValidation';
-import { getUserById, updateUserById, updateUserStatus } from '@/features/profile/profileApi';
+import { getUserById, updateUserAvatar, updateUserById, updateUserStatus } from '@/features/profile/profileApi';
 import { showAlert, showToast } from '@/lib/alerts';
 import { useAuthStore } from '@/stores/authStore';
 
 const contactFields = ['email', 'phone'];
+const profileTabs = [
+  { id: 'details', label: 'accountInformation', Icon: UserRound },
+  { id: 'booking', label: 'booking', Icon: CalendarDays },
+  { id: 'settings', label: 'accountSettings', Icon: Settings },
+];
 const genders = ['male', 'female', 'other'];
+const avatarTypes = ['image/jpeg', 'image/png', 'image/webp'];
+const maxAvatarSize = 5 * 1024 * 1024;
 const cardClass = 'rounded-2xl border border-(--studio-line) bg-(--studio-paper) p-5 sm:p-7';
 const fieldClass = 'grid min-w-0 gap-2 text-sm font-medium';
 const inputClass = 'h-11 w-full min-w-0 rounded-md border border-(--studio-line) bg-transparent px-3';
@@ -26,8 +36,22 @@ function AccountProfile({ userId, accessToken }) {
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [pending, setPending] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState(null);
+  const [avatarSelection, setAvatarSelection] = useState(null);
   const [nameRequired, setNameRequired] = useState(false);
   const mutation = useRef(null);
+  const avatarUpdated = useRef(false);
+  const avatarFileInput = useRef(null);
+  const busy = pending || uploading;
+  const avatarPreviewUrl = avatarSelection?.previewUrl;
+  const avatarDisplayUrl = avatarPreviewUrl || profile?.avatarUrl;
+
+  useEffect(() => {
+    if (!avatarPreviewUrl) return;
+    return () => URL.revokeObjectURL(avatarPreviewUrl);
+  }, [avatarPreviewUrl]);
 
   useEffect(() => {
     const request = new AbortController();
@@ -67,7 +91,6 @@ function AccountProfile({ userId, accessToken }) {
         gender: fields.get('gender') || null,
         dob: fields.get('dob') || null,
         address: fields.get('address').trim() || null,
-        avatarUrl: fields.get('avatarUrl').trim() || null,
       }, { signal: request.signal });
       if (request.signal.aborted) return;
       setProfile(updated);
@@ -79,6 +102,68 @@ function AccountProfile({ userId, accessToken }) {
       mutation.current = null;
       if (!request.signal.aborted) setPending(false);
     }
+  }
+
+  function handleAvatarSelection(event) {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    event.currentTarget.value = '';
+
+    const supported = file.type ? avatarTypes.includes(file.type) : /\.(jpe?g|png|webp)$/i.test(file.name);
+    if (!supported || !file.size) {
+      setAvatarSelection(null);
+      setAvatarError('avatarInvalid');
+      return;
+    }
+    if (file.size > maxAvatarSize) {
+      setAvatarSelection(null);
+      setAvatarError('avatarTooLarge');
+      return;
+    }
+
+    setAvatarError(null);
+    setAvatarSelection({ file, previewUrl: URL.createObjectURL(file) });
+  }
+
+  async function handleAvatarUpload(event) {
+    event.preventDefault();
+    if (mutation.current || !avatarSelection) return;
+
+    const request = new AbortController();
+    mutation.current = request;
+    setUploading(true);
+    setAvatarError(null);
+
+    try {
+      const updated = await updateUserAvatar(userId, avatarSelection.file, { signal: request.signal });
+      if (request.signal.aborted) return;
+      setProfile(updated);
+      setAuth(updated, accessToken);
+      avatarUpdated.current = true;
+      setAvatarDialogOpen(false);
+    } catch (error) {
+      if (!request.signal.aborted) {
+        const message = error?.response?.status === 413 ? 'avatarTooLarge' : 'avatarUploadError';
+        setAvatarError(message);
+      }
+    } finally {
+      mutation.current = null;
+      if (!request.signal.aborted) setUploading(false);
+    }
+  }
+
+  function handleAvatarDialogChange(open) {
+    if (uploading) return;
+    setAvatarError(null);
+    setAvatarDialogOpen(open);
+  }
+
+  function handleAvatarDialogChangeComplete(open) {
+    if (open) return;
+    setAvatarSelection(null);
+    if (!avatarUpdated.current) return;
+    avatarUpdated.current = false;
+    showToast('success', t('profile.avatarUploaded'));
   }
 
   function handleLogout() {
@@ -120,46 +205,130 @@ function AccountProfile({ userId, accessToken }) {
     <section className="bg-(--studio-warm) py-12 sm:py-16" aria-labelledby="studio-account-title">
       <div className="studio-container">
         <h1 id="studio-account-title" className="studio-display">{t('auth.profile')}</h1>
-        {!profile && (
+        {!profile && !loadError && <PageLoader className="mt-8" label={t('profile.loading')} />}
+        {!profile && loadError && (
           <div className={`${cardClass} mt-8`}>
-            {loadError ? (
-              <>
-                <p role="alert" className={errorClass}>{t('profile.loadError')}</p>
-                <Button className="mt-3" variant="outline" onClick={() => {
-                  setLoadError(false);
-                  setAttempt((current) => current + 1);
-                }}>
-                  {t('profile.retry')}
-                </Button>
-              </>
-            ) : <PageLoader label={t('profile.loading')} />}
+            <p role="alert" className={errorClass}>{t('profile.loadError')}</p>
+            <Button className="mt-3" variant="outline" onClick={() => {
+              setLoadError(false);
+              setAttempt((current) => current + 1);
+            }}>
+              {t('profile.retry')}
+            </Button>
           </div>
         )}
         {profile && (
-          <div className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <aside className={cardClass}>
-              <div className="relative grid size-20 place-items-center overflow-hidden rounded-full bg-[#c23b0b] text-3xl font-semibold text-white" aria-hidden="true">
-                {Array.from(profile.fullName.trim())[0]?.toLocaleUpperCase() || '?'}
-                {profile.avatarUrl && (
-                  <img key={profile.avatarUrl} src={profile.avatarUrl} alt="" className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.hidden = true; }} />
-                )}
-              </div>
-              <h2 className="mt-4 text-xl font-semibold wrap-anywhere">{profile.fullName}</h2>
-              <label className={`${fieldClass} mt-4`}>
-                {t('profile.avatarUrl')}
-                <Input
-                  className={inputClass}
-                  form="profile-details-form"
-                  name="avatarUrl"
-                  type="url"
-                  defaultValue={profile.avatarUrl ?? ''}
-                  maxLength={2048}
-                  disabled={pending}
-                />
-              </label>
+          <Tabs orientation="vertical" defaultValue="details" className="mt-8 grid items-start gap-5 lg:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)]">
+            <aside className={`${cardClass} flex min-w-0 flex-col items-center px-0 text-center sm:px-0`}>
+              <Dialog
+                open={avatarDialogOpen}
+                onOpenChange={handleAvatarDialogChange}
+                onOpenChangeComplete={handleAvatarDialogChangeComplete}
+                disablePointerDismissal={uploading}
+              >
+                <div className="relative">
+                  <div className="relative grid size-28 place-items-center overflow-hidden rounded-full bg-[#c23b0b] text-4xl font-semibold text-white sm:size-32" aria-hidden="true">
+                    {Array.from(profile.fullName.trim())[0]?.toLocaleUpperCase() || '?'}
+                    {profile.avatarUrl && (
+                      <img key={profile.avatarUrl} src={profile.avatarUrl} alt="" className="absolute inset-0 size-full object-cover" onError={(event) => { event.currentTarget.hidden = true; }} />
+                    )}
+                  </div>
+                  <DialogTrigger
+                    className="absolute right-0 bottom-0 grid size-10 cursor-pointer place-items-center rounded-full border-2 border-(--studio-warm) bg-(--studio-paper) text-(--studio-ink) shadow-sm hover:text-(--studio-accent) disabled:cursor-default disabled:opacity-60"
+                    aria-label={t('profile.avatarUpload')}
+                    title={t('profile.avatarUpload')}
+                    disabled={busy}
+                  >
+                    <Pencil size={16} aria-hidden="true" />
+                  </DialogTrigger>
+                </div>
+                <DialogContent className="p-6 sm:max-w-md" showCloseButton={false}>
+                  <DialogHeader>
+                    <DialogTitle className="text-xl font-semibold">{t('profile.avatarUpload')}</DialogTitle>
+                    <DialogDescription>{t('profile.avatarHint')}</DialogDescription>
+                  </DialogHeader>
+                  <form className="grid gap-4" onSubmit={handleAvatarUpload} aria-busy={uploading}>
+                    {avatarDisplayUrl && (
+                      <img
+                        key={avatarDisplayUrl}
+                        src={avatarDisplayUrl}
+                        alt=""
+                        className="mx-auto aspect-square w-40 rounded-full object-cover"
+                        onError={(event) => {
+                          if (!avatarPreviewUrl) {
+                            event.currentTarget.hidden = true;
+                            return;
+                          }
+                          setAvatarSelection(null);
+                          setAvatarError('avatarInvalid');
+                        }}
+                      />
+                    )}
+                    <span className="sr-only" role="status">{avatarSelection?.file.name}</span>
+                    <div>
+                      <input
+                        id="profile-avatar-file"
+                        ref={avatarFileInput}
+                        className="peer sr-only"
+                        type="file"
+                        accept={avatarTypes.join(',')}
+                        disabled={uploading}
+                        onChange={handleAvatarSelection}
+                      />
+                      <label
+                        htmlFor="profile-avatar-file"
+                        className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#c23b0b]/50 bg-[#c23b0b]/10 px-4 py-3 text-center font-semibold text-[#ad3309] hover:bg-[#c23b0b]/20 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-60 dark:text-[#ff986d]"
+                      >
+                        <Upload size={18} aria-hidden="true" />
+                        {t(avatarDisplayUrl ? 'profile.avatarReplace' : 'profile.avatarFile')}
+                      </label>
+                    </div>
+                    {avatarSelection && (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        className="h-10 justify-self-center px-4"
+                        disabled={uploading}
+                        onClick={() => {
+                          setAvatarSelection(null);
+                          setAvatarError(null);
+                          avatarFileInput.current?.focus();
+                        }}
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                        {t('profile.avatarRemoveSelection')}
+                      </Button>
+                    )}
+                    {avatarError && (
+                      <p role="alert" className="text-sm text-[#ad3309] dark:text-[#ff986d]">{t(`profile.${avatarError}`)}</p>
+                    )}
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <DialogClose render={<Button type="button" variant="outline" className="h-10" disabled={uploading} />}>
+                        {t('close')}
+                      </DialogClose>
+                      <Button type="submit" className="h-10 bg-[#c23b0b] px-5 text-white hover:bg-[#a9310a]" disabled={uploading || !avatarSelection}>
+                        {t(uploading ? 'profile.avatarUploading' : 'profile.avatarConfirm')}
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+              <h2 className="mt-4 px-5 text-xl font-semibold wrap-anywhere sm:px-7">{profile.fullName}</h2>
+              <TabsList aria-label={t('auth.profile')} className="mt-5 grid w-full grid-cols-1 gap-1 bg-transparent p-0">
+                {profileTabs.map(({ id, label, Icon }) => (
+                  <TabsTrigger
+                    key={id}
+                    value={id}
+                    className="min-h-11 w-full gap-3 rounded-none px-5 text-left whitespace-normal hover:bg-(--studio-warm) data-active:bg-(--studio-warm) data-active:text-(--studio-accent) sm:px-7 dark:data-active:bg-(--studio-warm)"
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    {t(`profile.${label}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
             </aside>
             <div className="grid min-w-0 gap-5">
-              <div className={cardClass}>
+              <TabsContent value="details" keepMounted className={cardClass}>
                 <h2 className="text-xl font-semibold">{t('profile.details')}</h2>
                 <dl className="mt-4 grid gap-3 border-b border-(--studio-line) pb-4 sm:grid-cols-2">
                   {contactFields.map((field) => (
@@ -169,8 +338,8 @@ function AccountProfile({ userId, accessToken }) {
                     </div>
                   ))}
                 </dl>
-                <form id="profile-details-form" className="mt-5" onSubmit={handleSave} aria-busy={pending}>
-                  <fieldset disabled={pending} className="grid min-w-0 gap-4 sm:grid-cols-2">
+                <form className="mt-5" onSubmit={handleSave} aria-busy={pending}>
+                  <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
                     <label className={fieldClass}>
                       {t('auth.fullName')}
                       <Input className={inputClass} name="fullName" defaultValue={profile.fullName} autoComplete="name" maxLength={120} required />
@@ -199,23 +368,27 @@ function AccountProfile({ userId, accessToken }) {
                 {nameRequired && (
                   <p role="alert" className={`mt-3 ${errorClass}`}>{t('profile.nameRequired')}</p>
                 )}
-              </div>
-              <div className={cardClass}>
+              </TabsContent>
+              <TabsContent value="booking" className={cardClass}>
+                <h2 className="text-xl font-semibold">{t('profile.booking')}</h2>
+                <p className="mt-3 text-sm text-(--studio-muted)">{t('profile.bookingComingSoon')}</p>
+              </TabsContent>
+              <TabsContent value="settings" className={cardClass}>
                 <h2 className="text-xl font-semibold">{t('profile.accountSettings')}</h2>
                 {profile.enabled && <p className="mt-2 text-sm text-(--studio-muted)">{t('profile.deactivateDescription')}</p>}
                 <div className="mt-4 flex flex-wrap gap-3">
                   {profile.enabled && (
-                    <Button type="button" variant="destructive" className="h-10" disabled={pending} onClick={handleDeactivate}>
+                    <Button type="button" variant="destructive" className="h-10" disabled={busy} onClick={handleDeactivate}>
                       {t('profile.deactivate')}
                     </Button>
                   )}
-                  <Button type="button" variant="outline" className="h-10" disabled={pending} onClick={handleLogout}>
+                  <Button type="button" variant="outline" className="h-10" disabled={busy} onClick={handleLogout}>
                     {t('auth.logout')}
                   </Button>
                 </div>
-              </div>
+              </TabsContent>
             </div>
-          </div>
+          </Tabs>
         )}
       </div>
     </section>

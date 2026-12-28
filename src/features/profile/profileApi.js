@@ -7,8 +7,15 @@ export async function getUserById(userId, { signal } = {}) {
   return data;
 }
 
-export async function updateUserById(userId, { fullName, gender, dob, address, avatarUrl }, { signal } = {}) {
-  const { data } = await api.put(userPath(userId), { fullName, gender, dob, address, avatarUrl }, { signal });
+export async function updateUserById(userId, { fullName, gender, dob, address }, { signal } = {}) {
+  const { data } = await api.put(userPath(userId), { fullName, gender, dob, address }, { signal });
+  return data;
+}
+
+export async function updateUserAvatar(userId, file, { signal } = {}) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const { data } = await api.putForm(`${userPath(userId)}/avatar`, formData, { signal });
   return data;
 }
 

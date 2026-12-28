@@ -39,6 +39,7 @@ export function ServicesSection() {
       <div className="studio-container">
         <p className="studio-eyebrow">{t('services.label')}</p>
         <h2 id="studio-services-title" className="studio-display">{t('services.title')} <em>{t('services.emphasis')}</em></h2>
+        <p className="studio-description">{t('services.description')}</p>
         <ServiceCards />
       </div>
     </section>

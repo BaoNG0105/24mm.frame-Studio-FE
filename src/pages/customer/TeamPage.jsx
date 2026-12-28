@@ -43,6 +43,7 @@ export function TeamSection() {
       <div className="studio-container">
         <p className="studio-eyebrow">{t('team.label')}</p>
         <h2 id="studio-team-title" className="studio-display">{t('team.title')} <em>{t('team.emphasis')}</em></h2>
+        <p className="studio-description">{t('team.description')}</p>
         <MemberGrid marquee />
       </div>
     </section>

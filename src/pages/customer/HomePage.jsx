@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, Star } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import heroImage from '@/assets/images/hero.png';
 import { projects, studio } from '@/features/portfolio/content';
@@ -14,10 +15,19 @@ const sampleReviews = [
 
 function Hero() {
   const { t } = useTranslation();
+  const [imageSettled, setImageSettled] = useState(false);
+  const finishImageLoad = () => setImageSettled(true);
 
   return (
-    <section className="studio-hero" aria-labelledby="studio-hero-title">
-      <img className="studio-hero-image" src={heroImage} alt="" fetchPriority="high" />
+    <section className="studio-hero" aria-labelledby="studio-hero-title" data-image-settled={imageSettled || undefined}>
+      <img
+        className="studio-hero-image"
+        src={heroImage}
+        alt=""
+        fetchPriority="high"
+        onLoad={finishImageLoad}
+        onError={finishImageLoad}
+      />
       <div className="studio-container studio-hero-inner">
         <div className="studio-hero-copy">
           <h1 id="studio-hero-title" className="studio-display">{t('hero.title')} <em>{t('hero.emphasis')}</em></h1>
@@ -25,7 +35,6 @@ function Hero() {
         </div>
         <div className="studio-hero-bottom">
           <a href="#about" className="studio-hero-scroll studio-mono"><ArrowDown size={15} aria-hidden="true" /> {t('hero.scroll')}</a>
-          <span className="studio-film-corner" aria-hidden="true" />
         </div>
       </div>
     </section>
@@ -40,8 +49,8 @@ function About() {
       <div className="studio-container studio-about-inner">
         <div className="studio-about-copy">
           <p className="studio-eyebrow">{t('about.label')}</p>
-          <h2 id="studio-about-title" className="studio-display">{t('about.title')} <em>{t('about.emphasis')}</em></h2>
-          <p className="studio-description">{t('about.description')}</p>
+          <h2 id="studio-about-title" className="studio-display">{t('about.title')} <em className="block">{t('about.emphasis')}</em></h2>
+          <p className="studio-description whitespace-pre-line">{t('about.description')}</p>
         </div>
         <figure className="studio-about-image">
           <img src={studio.about} alt={t('about.caption')} loading="lazy" />
@@ -61,6 +70,7 @@ function Work() {
           <div>
             <p className="studio-eyebrow">{t('work.label')}</p>
             <h2 id="studio-work-title" className="studio-display">{t('work.title')} <em>{t('work.emphasis')}</em></h2>
+            <p className="studio-description">{t('work.description')}</p>
           </div>
         </PortfolioGallery>
       </div>
@@ -89,6 +99,7 @@ function Reviews() {
       <div className="studio-container">
         <p className="studio-eyebrow">{t('reviews.sampleLabel')}</p>
         <h2 id="studio-reviews-title" className="studio-display">{t('reviews.title')} <em>{t('reviews.emphasis')}</em></h2>
+        <p className="studio-description">{t('reviews.description')}</p>
         <div className="studio-reviews-strip">
           <div className="studio-reviews-track">
             <ul className="studio-reviews-list">{cards}</ul>

@@ -127,6 +127,11 @@
 .studio-hero-scroll { display: inline-flex; gap: 11px; align-items: center; min-height: 34px; }
 .studio-hero-scroll:hover { color: #ffa479; }
 
+@keyframes studio-hero-image-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes studio-hero-enter {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
@@ -138,8 +143,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .studio-hero h1, .studio-hero-description { animation: studio-hero-enter .65s ease-out both; }
-  .studio-hero-description { animation-delay: .18s; }
+  .studio-hero { --hero-image-duration: .85s; }
+  .studio-hero:not([data-image-settled]) :is(.studio-hero-image, .studio-hero-copy) { opacity: 0; }
+  .studio-hero[data-image-settled] .studio-hero-image {
+    animation: studio-hero-image-in var(--hero-image-duration) ease-out both;
+  }
+  .studio-hero[data-image-settled] :is(h1, .studio-hero-description) {
+    animation: studio-hero-enter .65s ease-out var(--hero-image-duration) both;
+  }
+  .studio-hero[data-image-settled] .studio-hero-description {
+    animation-delay: calc(var(--hero-image-duration) + .18s);
+  }
   .studio-hero-scroll { animation: studio-hero-scroll-float 1.8s ease-in-out infinite; }
   .studio-hero-scroll:is(:hover, :focus-visible) { animation-play-state: paused; }
 }
