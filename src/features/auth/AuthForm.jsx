@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { routes } from '@/constants/routes';
+import { canAccessDashboard } from '@/features/dashboard/dashboardNavigation';
 import { showToast } from '@/lib/alerts';
 import { useAuthStore } from '@/stores/authStore';
 import { login, register } from './authApi';
@@ -167,7 +168,7 @@ export default function AuthForm({ mode }) {
         return;
       }
       setAuth(session.user, session.accessToken, session.expiresIn);
-      navigate(routes.home, { replace: true });
+      navigate(canAccessDashboard(session.user.role) ? routes.dashboard : routes.home, { replace: true });
     } catch (error) {
       if (request.signal.aborted) return;
       const message = error?.code === 'ERR_BAD_OPTION_VALUE'
