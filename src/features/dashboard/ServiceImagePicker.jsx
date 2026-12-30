@@ -29,7 +29,7 @@ export function ServiceImagePicker({ files, onChange, disabled = false }) {
     event.currentTarget.value = '';
     if (!selected.length) return;
 
-    if (selected.length > maxImages) {
+    if (files.length + selected.length > maxImages) {
       setError('imageFileLimit');
       return;
     }
@@ -43,13 +43,12 @@ export function ServiceImagePicker({ files, onChange, disabled = false }) {
     }
 
     setError(null);
-    onChange(selected);
+    onChange([...files, ...selected]);
   }
 
   return (
     <div className="grid min-w-0 gap-3">
-      {files.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {files.map((file, index) => (
             <li key={`${file.name}-${file.lastModified}-${index}`} className="relative">
               <ImagePreview file={file} />
@@ -70,24 +69,25 @@ export function ServiceImagePicker({ files, onChange, disabled = false }) {
               </Button>
             </li>
           ))}
-        </ul>
-      )}
-      <div>
-        <input
-          id={inputId}
-          type="file"
-          multiple
-          accept={imageTypes.join(',')}
-          className="peer sr-only"
-          aria-describedby={`${inputId}-hint`}
-          disabled={disabled}
-          onChange={handleSelection}
-        />
-        <label htmlFor={inputId} className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#c23b0b]/50 bg-[#c23b0b]/10 px-4 py-2 text-center text-sm font-semibold text-[#ad3309] hover:bg-[#c23b0b]/20 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-60 dark:text-[#ff986d]">
-          <Upload size={18} aria-hidden="true" />
-          {t(files.length ? 'adminServices.changeImages' : 'adminServices.chooseImages')}
-        </label>
-      </div>
+        {files.length < maxImages && (
+          <li className={files.length ? undefined : 'col-span-full'}>
+            <input
+              id={inputId}
+              type="file"
+              multiple={files.length < maxImages - 1}
+              accept={imageTypes.join(',')}
+              className="peer sr-only"
+              aria-describedby={`${inputId}-hint`}
+              disabled={disabled}
+              onChange={handleSelection}
+            />
+            <label htmlFor={inputId} className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#c23b0b]/50 bg-[#c23b0b]/10 px-4 py-2 text-center text-sm font-semibold text-[#ad3309] hover:bg-[#c23b0b]/20 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-60 dark:text-[#ff986d] ${files.length ? 'aspect-4/3 flex-col' : ''}`}>
+              <Upload size={18} aria-hidden="true" />
+              {t(files.length ? 'adminServices.addImages' : 'adminServices.chooseImages')}
+            </label>
+          </li>
+        )}
+      </ul>
       <p id={`${inputId}-hint`} className="text-xs text-muted-foreground">{t('adminServices.imageRequirements')}</p>
       {error && <p role="alert" className="text-sm text-[#ad3309] dark:text-[#ff986d]">{t(`adminServices.${error}`)}</p>}
     </div>

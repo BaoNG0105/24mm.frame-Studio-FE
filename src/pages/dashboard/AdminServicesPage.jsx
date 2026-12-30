@@ -183,7 +183,7 @@ export default function AdminServicesPage() {
       {result?.content.length > 0 && (
         <div className="rounded-xl border border-(--studio-line) bg-(--studio-paper)">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[42rem] border-collapse text-left text-sm">
+            <table className="w-full min-w-2xl border-collapse text-left text-sm">
               <thead className="border-b border-(--studio-line) text-(--studio-muted)">
                 <tr>
                   <th scope="col" className="px-4 py-3">{t('adminServices.name')}</th>
@@ -203,7 +203,11 @@ export default function AdminServicesPage() {
                         {service.name}
                       </Link>
                     </th>
-                    <td className="px-4 py-3 whitespace-nowrap">{t('adminServices.priceFrom', { price: money.format(service.price) })}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {service.price == null
+                        ? t('adminServices.priceOnRequest')
+                        : t('adminServices.priceFrom', { price: money.format(service.price) })}
+                    </td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2 py-1 text-xs font-medium whitespace-nowrap ${service.active ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-(--studio-warm) text-(--studio-muted)'}`}>
                         {t(service.active ? 'adminServices.visible' : 'adminServices.hidden')}
