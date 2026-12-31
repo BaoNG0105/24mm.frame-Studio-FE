@@ -4,12 +4,6 @@ export default {
   menu: 'Mở menu',
   closeMenu: 'Đóng menu',
   theme: { light: 'Bật chế độ sáng', dark: 'Bật chế độ tối' },
-  hero: {
-    title: 'Kể chuyện',
-    emphasis: 'qua từng bức ảnh',
-    description: 'Một cái ngoái nhìn hay một vệt sáng thoáng qua cũng có thể mở đầu một câu chuyện. Ở 24mm.frame, tụi mình chú ý đến những chi tiết ấy để kể lại khoảnh khắc và cảm giác khi nó diễn ra.',
-    scroll: 'Cuộn để khám phá',
-  },
   about: {
     label: 'VỀ CHÚNG TÔI',
     title: '24mm.frame',

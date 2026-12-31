@@ -1,7 +1,9 @@
 import { ArrowDown, ArrowRight, Star } from 'lucide-react';
-import { useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import heroImage from '@/assets/images/hero.png';
+import heroSvg from '@/assets/images/hero-effect.svg?raw';
+import heroSvgUrl from '@/assets/images/hero-effect.svg';
+import { PageLoader } from '@/components/ui/page-loader';
 import { projects, studio } from '@/features/portfolio/content';
 import { PortfolioGallery } from '@/features/portfolio/PortfolioGallery';
 import { ServicesSection } from './ServicesPage';
@@ -13,28 +15,93 @@ const sampleReviews = [
   { id: 'language', name: 'Trần Khánh Linh', rating: 5 },
 ];
 
+const HeroEffect = lazy(() => import('3dsvg').then(({ SVG3D }) => ({ default: SVG3D })));
+const HERO_EFFECT_TIMEOUT_MS = 20000;
+
+class HeroEffectBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onFailure();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function Hero() {
-  const { t } = useTranslation();
-  const [imageSettled, setImageSettled] = useState(false);
-  const finishImageLoad = () => setImageSettled(true);
+  const { i18n } = useTranslation();
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [geometryReady, setGeometryReady] = useState(false);
+  const [showFallback, setShowFallback] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const effectReady = canvasReady && geometryReady;
+  const backgroundReady = showFallback || effectReady;
+
+  useEffect(() => {
+    if (showFallback || effectReady) return undefined;
+
+    const timeout = window.setTimeout(() => setShowFallback(true), HERO_EFFECT_TIMEOUT_MS);
+    return () => window.clearTimeout(timeout);
+  }, [effectReady, showFallback]);
+
+  const showStaticHero = () => setShowFallback(true);
 
   return (
-    <section className="studio-hero" aria-labelledby="studio-hero-title" data-image-settled={imageSettled || undefined}>
-      <img
-        className="studio-hero-image"
-        src={heroImage}
-        alt=""
-        fetchPriority="high"
-        onLoad={finishImageLoad}
-        onError={finishImageLoad}
-      />
-      <div className="studio-container studio-hero-inner">
-        <div className="studio-hero-copy">
-          <h1 id="studio-hero-title" className="studio-display">{t('hero.title')} <em>{t('hero.emphasis')}</em></h1>
-          <p className="studio-hero-description">{t('hero.description')}</p>
+    <section className="studio-hero" aria-labelledby="studio-hero-title" data-image-settled={backgroundReady || undefined}>
+      {showFallback && (
+        <img
+          className="studio-hero-image"
+          src={heroSvgUrl}
+          alt=""
+          style={{ objectFit: 'contain', objectPosition: 'center', padding: 'clamp(2rem, 10vw, 9rem)' }}
+        />
+      )}
+      {!backgroundReady && (
+        <PageLoader
+          className="pointer-events-none absolute inset-0 z-10 [&>span:last-child]:text-[#f3e2d4]"
+          label={i18n.resolvedLanguage === 'en' ? 'Loading 3D effect…' : 'Đang tải hiệu ứng 3D…'}
+        />
+      )}
+      {!showFallback && (
+        <div
+          className="studio-hero-image studio-hero-effect"
+          aria-hidden="true"
+          style={{
+            opacity: effectReady ? undefined : 0,
+            pointerEvents: effectReady ? undefined : 'none',
+          }}
+        >
+          <HeroEffectBoundary onFailure={showStaticHero}>
+            <Suspense fallback={null}>
+              <HeroEffect
+                svg={heroSvg}
+                smoothness={0.15}
+                color="#f97316"
+                animate="spinFloat"
+                cursorOrbit
+                draggable={false}
+                resetOnIdle
+                ambientIntensity={0.5}
+                shadow={false}
+                intro="none"
+                onReady={() => setCanvasReady(true)}
+                onLoadingChange={(loading, progress) => setGeometryReady(!loading && progress === 100)}
+              />
+            </Suspense>
+          </HeroEffectBoundary>
         </div>
+      )}
+      <div className="studio-container studio-hero-inner">
+        <h1 id="studio-hero-title" className="sr-only">24mm.frame Studio</h1>
         <div className="studio-hero-bottom">
-          <a href="#about" className="studio-hero-scroll studio-mono"><ArrowDown size={15} aria-hidden="true" /> {t('hero.scroll')}</a>
+          <a href="#about" className="studio-hero-scroll studio-mono"><ArrowDown size={15} aria-hidden="true" /></a>
         </div>
       </div>
     </section>

@@ -1,10 +1,9 @@
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router-dom';
+import studioImage from '@/assets/images/auth.png';
 import { routes } from '@/constants/routes';
 import StudioBrand from '@/layouts/shared/StudioBrand';
-
-const studioImage = `${import.meta.env.BASE_URL}studio/behind-the-scenes.jpg`;
 
 export default function AuthLayout() {
   const { t } = useTranslation();

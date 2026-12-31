@@ -115,6 +115,10 @@
 .studio-hero { background: #141210; color: #fff9f2; position: relative; isolation: isolate; }
 .studio-hero-image, .studio-hero::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .studio-hero-image { object-fit: cover; object-position: center 50%; }
+.studio-hero-effect { z-index: -2; overflow: hidden; }
+.studio-hero:has(.studio-hero-effect)::after,
+.studio-hero:has(.studio-hero-effect) .studio-hero-inner { pointer-events: none; }
+.studio-hero:has(.studio-hero-effect) .studio-hero-scroll { pointer-events: auto; }
 .studio-hero::after { content: ''; background: linear-gradient(90deg, #120d0ad6 0%, #120d0a4f 54%, transparent 82%), linear-gradient(0deg, #100c09b5, transparent 25%); }
 .studio-hero-inner { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100dvh; padding-block: 95px 110px; }
 .studio-hero-copy { max-width: 940px; }
