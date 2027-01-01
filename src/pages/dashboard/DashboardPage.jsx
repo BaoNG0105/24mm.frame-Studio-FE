@@ -1,9 +1,58 @@
 import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useOutletContext, useParams } from 'react-router-dom';
 import { dashboardSectionLink, routes } from '@/constants/routes';
+import { useAuthStore } from '@/stores/authStore';
 
-const bannerImage = `${import.meta.env.BASE_URL}studio/behind-the-scenes.jpg`;
+function DashboardClock() {
+  const { t, i18n } = useTranslation();
+  const role = useAuthStore((state) => state.user?.role);
+  const [phase, setPhase] = useState('greeting');
+  const [now, setNow] = useState(() => new Date());
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN';
+  const timeZone = 'Asia/Ho_Chi_Minh';
+
+  useEffect(() => {
+    const fadeDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300;
+    const fadeTimer = window.setTimeout(() => setPhase('fading'), 1600);
+    const clockTimer = window.setTimeout(() => setPhase('clock'), 1600 + fadeDuration);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(clockTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const time = now.toLocaleTimeString(locale, {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+  const date = now.toLocaleDateString(locale, { timeZone, day: 'numeric', month: 'long', year: 'numeric' });
+
+  return (
+    <div className="grid min-h-52 place-items-center rounded-2xl bg-linear-to-br from-[#24140d] to-[#702b13] px-4 py-6 text-center text-white sm:min-h-64">
+      {phase === 'clock' ? (
+        <time dateTime={now.toISOString()} className="grid gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+          <span className="font-mono text-[clamp(2.5rem,10vw,7rem)] leading-none font-semibold tracking-tight tabular-nums">{time}</span>
+          <span className="text-sm font-medium text-[#fae4d6] sm:text-lg">{date}</span>
+        </time>
+      ) : (
+        <p className={`text-2xl font-semibold tracking-tight motion-safe:transition-opacity motion-safe:duration-300 sm:text-5xl ${phase === 'fading' ? 'opacity-0' : 'opacity-100'}`}>
+          {locale === 'en-GB' ? 'Hello' : 'Xin chào'}
+          {role ? `, ${t(`profile.roles.${role}`)}` : ''}!👋
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const { t } = useTranslation();
@@ -11,14 +60,7 @@ export default function DashboardPage() {
 
   return (
     <div className="grid gap-8">
-      <section className="relative isolate flex min-h-52 items-end overflow-hidden rounded-2xl bg-[#24140d] px-5 py-6 text-white sm:min-h-64 sm:px-8 sm:py-8" aria-labelledby="dashboard-banner-title">
-        <img src={bannerImage} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-[center_42%]" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#160b06]/95 via-[#28150c]/70 to-[#c23b0b]/20" aria-hidden="true" />
-        <div className="max-w-xl">
-          <h2 id="dashboard-banner-title" className="text-2xl font-bold tracking-tight sm:text-4xl">{t('dashboard.bannerTitle')}</h2>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-[#fae4d6] sm:text-base">{t('dashboard.bannerDescription')}</p>
-        </div>
-      </section>
+      <DashboardClock />
 
       <section aria-labelledby="dashboard-quick-links">
         <h2 id="dashboard-quick-links" className="text-xl font-semibold tracking-tight">{t('dashboard.quickLinks')}</h2>

@@ -1,4 +1,4 @@
-import { ArrowLeft, LayoutDashboard, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, UserRound, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, UserRound, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom';
@@ -11,7 +11,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
 
 const headerButtonClass = 'grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-white hover:bg-white/15 focus-visible:outline-white sm:size-10';
-const servicesPath = dashboardSectionLink('services');
+const flagBaseUrl = 'https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/4x3';
 
 function DashboardNav({ items, collapsed = false, onNavigate }) {
   const { t } = useTranslation();
@@ -44,7 +44,6 @@ export default function DashboardLayout() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const sectionMatch = useMatch({ path: routes.dashboardSection, end: false });
-  const serviceDetailMatch = useMatch(`${servicesPath}/:serviceId`);
   const user = useAuthStore((state) => state.accessToken ? state.user : null);
   const logout = useAuthStore((state) => state.logout);
   const { theme, toggleTheme } = useThemeStore();
@@ -64,14 +63,12 @@ export default function DashboardLayout() {
   if (!canAccessDashboard(user.role)) return <Navigate to={routes.home} replace />;
 
   const visibleItems = dashboardItems.filter(({ id }) => {
-    if (id === 'services') return user.role === 'ADMIN';
+    if (id === 'services' || id === 'customers' || id === 'members') return user.role === 'ADMIN';
     if (id === 'my-profile') return user.role === 'STAFF';
     return true;
   });
   const selected = visibleItems.find(({ id }) => id === sectionMatch?.params.section);
   const title = selected ? t(`dashboard.items.${selected.id}.title`) : t('dashboard.title');
-  const backPath = serviceDetailMatch ? servicesPath : selected ? routes.dashboard : routes.home;
-  const backLabel = serviceDetailMatch ? 'adminServices.back' : selected ? 'dashboard.backToOverview' : 'notFound.home';
   const language = i18n.resolvedLanguage === 'en' ? 'en' : 'vi';
   const nextLanguage = language === 'en' ? 'vi' : 'en';
   const languageLabel = nextLanguage === 'en' ? 'English' : 'Tiếng Việt';
@@ -116,20 +113,12 @@ export default function DashboardLayout() {
         >
           <SidebarIcon size={19} aria-hidden="true" />
         </button>
-        <Link
-          to={backPath}
-          className={headerButtonClass}
-          aria-label={t(backLabel)}
-          title={t(backLabel)}
-        >
-          <ArrowLeft size={19} aria-hidden="true" />
-        </Link>
         <h1 className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-lg">{title}</h1>
         <button type="button" className={headerButtonClass} aria-label={themeLabel} title={themeLabel} onClick={toggleTheme}>
           <ThemeIcon size={18} aria-hidden="true" />
         </button>
-        <button type="button" className={`${headerButtonClass} text-xs font-semibold`} lang={nextLanguage} aria-label={languageLabel} title={languageLabel} onClick={() => i18n.changeLanguage(nextLanguage)}>
-          {language.toUpperCase()}
+        <button type="button" className={headerButtonClass} lang={nextLanguage} aria-label={languageLabel} title={languageLabel} onClick={() => i18n.changeLanguage(nextLanguage)}>
+          <img src={`${flagBaseUrl}/${language === 'en' ? 'gb' : 'vn'}.svg`} alt="" width="24" height="18" className="rounded-xs shadow-sm" />
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger

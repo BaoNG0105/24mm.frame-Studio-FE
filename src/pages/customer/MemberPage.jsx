@@ -1,14 +1,12 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Grid3X3, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogClose, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { PageLoader } from '@/components/ui/page-loader';
 import { routes } from '@/constants/routes';
 import { getStaffProfile } from '@/features/dashboard/staffProfileApi';
-import { members, projects } from '@/features/portfolio/content';
-import { PortfolioGallery } from '@/features/portfolio/PortfolioGallery';
 import NotFoundPage from '@/pages/errors/NotFoundPage';
 
 const staffIdPattern = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
@@ -21,7 +19,6 @@ const staffSocialLinks = [
 export default function MemberPage() {
   const { memberId } = useParams();
   const { t, i18n } = useTranslation();
-  const sample = members.find(({ id }) => id === memberId);
   const isStaffId = staffIdPattern.test(memberId);
   const { data: staff, error, isPending, isFetching, refetch } = useQuery({
     queryKey: ['public-staff', memberId],
@@ -43,14 +40,11 @@ export default function MemberPage() {
     );
   }
 
-  if (!sample && !staff) return <NotFoundPage />;
+  if (!staff) return <NotFoundPage />;
 
-  const name = sample?.name ?? staff.fullName;
-  const image = sample?.image ?? staff?.avatarUrl;
-  const role = sample ? t(`team.people.${sample.id}.role`) : staff.jobTitle;
-  const bio = sample ? t(`team.people.${sample.id}.bio`) : staff.bio;
+  const { fullName: name, avatarUrl: image, jobTitle: role, bio } = staff;
   const socialLinks = staffSocialLinks
-    .map(({ name, icon, field }) => ({ name, icon, href: staff?.[field]?.trim() }))
+    .map(({ name, icon, field }) => ({ name, icon, href: staff[field]?.trim() }))
     .filter(({ href }) => href && /^https?:\/\/\S+$/i.test(href) && URL.canParse(href));
 
   return (
@@ -59,7 +53,7 @@ export default function MemberPage() {
         <div className="studio-container">
           <Link className="studio-text-link" to={routes.team}><ArrowLeft size={16} aria-hidden="true" /> {t('team.back')}</Link>
           <div className="studio-profile-info">
-            {staff && image ? (
+            {image ? (
               <Dialog>
                 <DialogTrigger className="studio-profile-image cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--studio-accent)" aria-label={i18n.resolvedLanguage === 'en' ? `Enlarge ${name}’s profile photo` : `Phóng to ảnh đại diện của ${name}`}>
                   <img src={image} alt="" className="size-full object-cover" />
@@ -75,8 +69,6 @@ export default function MemberPage() {
                   </DialogPrimitive.Popup>
                 </DialogPortal>
               </Dialog>
-            ) : image ? (
-              <img src={image} alt="" className="studio-profile-image" />
             ) : (
               <span aria-hidden="true" className="studio-profile-image grid place-items-center bg-(--studio-paper) text-4xl text-(--studio-accent)">
                 {Array.from(name?.trim() || '?')[0].toUpperCase()}
@@ -101,13 +93,6 @@ export default function MemberPage() {
           </div>
         </div>
       </section>
-      {sample && (
-        <section className="studio-container studio-profile-work" aria-labelledby="studio-profile-work">
-          <PortfolioGallery key={sample.id} projects={sample.work.map((id) => projects.find((project) => project.id === id))}>
-            <h2 id="studio-profile-work"><Grid3X3 size={20} aria-hidden="true" /> {t('team.album')}</h2>
-          </PortfolioGallery>
-        </section>
-      )}
     </div>
   );
 }

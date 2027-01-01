@@ -19,6 +19,10 @@ export async function updateUserAvatar(userId, file, { signal } = {}) {
   return data;
 }
 
+export async function deleteUserAvatar(userId, { signal } = {}) {
+  await api.delete(`${userPath(userId)}/avatar`, { signal });
+}
+
 export async function updateUserStatus(userId, enabled, { signal } = {}) {
   await api.patch(`${userPath(userId)}/status`, { enabled }, { signal });
 }

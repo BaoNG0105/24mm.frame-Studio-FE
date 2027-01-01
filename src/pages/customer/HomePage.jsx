@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight, Star } from 'lucide-react';
-import { Component, lazy, Suspense, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import heroSvg from '@/assets/images/hero-effect.svg?raw';
 import heroSvgUrl from '@/assets/images/hero-effect.svg';
@@ -15,7 +15,7 @@ const sampleReviews = [
   { id: 'language', name: 'Trần Khánh Linh', rating: 5 },
 ];
 
-const HeroEffect = lazy(() => import('3dsvg').then(({ SVG3D }) => ({ default: SVG3D })));
+const HeroEffect = lazy(() => import('@/features/portfolio/HeroEffectCanvas'));
 const HERO_EFFECT_TIMEOUT_MS = 20000;
 
 class HeroEffectBoundary extends Component {
@@ -36,6 +36,8 @@ class HeroEffectBoundary extends Component {
 
 function Hero() {
   const { i18n } = useTranslation();
+  const heroRef = useRef(null);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
   const [canvasReady, setCanvasReady] = useState(false);
   const [geometryReady, setGeometryReady] = useState(false);
   const [showFallback, setShowFallback] = useState(
@@ -45,16 +47,27 @@ function Hero() {
   const backgroundReady = showFallback || effectReady;
 
   useEffect(() => {
-    if (showFallback || effectReady) return undefined;
+    const hero = heroRef.current;
+    if (!hero || showFallback || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsHeroVisible(entry.isIntersecting);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [showFallback]);
+
+  useEffect(() => {
+    if (showFallback || effectReady || !isHeroVisible) return undefined;
 
     const timeout = window.setTimeout(() => setShowFallback(true), HERO_EFFECT_TIMEOUT_MS);
     return () => window.clearTimeout(timeout);
-  }, [effectReady, showFallback]);
+  }, [effectReady, isHeroVisible, showFallback]);
 
   const showStaticHero = () => setShowFallback(true);
 
   return (
-    <section className="studio-hero" aria-labelledby="studio-hero-title" data-image-settled={backgroundReady || undefined}>
+    <section ref={heroRef} className="studio-hero" aria-labelledby="studio-hero-title" data-image-settled={backgroundReady || undefined}>
       {showFallback && (
         <img
           className="studio-hero-image"
@@ -81,6 +94,7 @@ function Hero() {
           <HeroEffectBoundary onFailure={showStaticHero}>
             <Suspense fallback={null}>
               <HeroEffect
+                active={isHeroVisible}
                 svg={heroSvg}
                 smoothness={0.15}
                 color="#f97316"

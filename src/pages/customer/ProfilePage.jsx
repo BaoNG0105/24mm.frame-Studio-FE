@@ -9,7 +9,7 @@ import { PageLoader } from '@/components/ui/page-loader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { routes } from '@/constants/routes';
 import { getLatestBirthDate } from '@/features/auth/registrationValidation';
-import { getUserById, updateUserAvatar, updateUserById, updateUserStatus } from '@/features/profile/profileApi';
+import { deleteUserAvatar, getUserById, updateUserAvatar, updateUserById, updateUserStatus } from '@/features/profile/profileApi';
 import { showAlert, showToast } from '@/lib/alerts';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -36,15 +36,17 @@ function AccountProfile({ userId, accessToken }) {
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [pending, setPending] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [avatarAction, setAvatarAction] = useState(null);
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
+  const [confirmAvatarDeletion, setConfirmAvatarDeletion] = useState(false);
   const [avatarError, setAvatarError] = useState(null);
   const [avatarSelection, setAvatarSelection] = useState(null);
   const [nameRequired, setNameRequired] = useState(false);
   const mutation = useRef(null);
-  const avatarUpdated = useRef(false);
+  const avatarUpdated = useRef(null);
   const avatarFileInput = useRef(null);
-  const busy = pending || uploading;
+  const avatarBusy = avatarAction !== null;
+  const busy = pending || avatarBusy;
   const avatarPreviewUrl = avatarSelection?.previewUrl;
   const avatarDisplayUrl = avatarPreviewUrl || profile?.avatarUrl;
 
@@ -125,35 +127,42 @@ function AccountProfile({ userId, accessToken }) {
     setAvatarSelection({ file, previewUrl: URL.createObjectURL(file) });
   }
 
-  async function handleAvatarUpload(event) {
+  async function handleAvatarChange(event, remove = false) {
     event.preventDefault();
-    if (mutation.current || !avatarSelection) return;
+    if (mutation.current || (remove ? !profile.avatarUrl : !avatarSelection)) return;
 
     const request = new AbortController();
     mutation.current = request;
-    setUploading(true);
+    setAvatarAction(remove ? 'delete' : 'upload');
     setAvatarError(null);
 
     try {
-      const updated = await updateUserAvatar(userId, avatarSelection.file, { signal: request.signal });
+      let updated;
+      if (remove) {
+        await deleteUserAvatar(userId, { signal: request.signal });
+        updated = { ...profile, avatarUrl: null };
+      } else {
+        updated = await updateUserAvatar(userId, avatarSelection.file, { signal: request.signal });
+      }
       if (request.signal.aborted) return;
       setProfile(updated);
       setAuth(updated, accessToken);
-      avatarUpdated.current = true;
+      avatarUpdated.current = remove ? 'avatarDeleted' : 'avatarUploaded';
       setAvatarDialogOpen(false);
     } catch (error) {
       if (!request.signal.aborted) {
-        const message = error?.response?.status === 413 ? 'avatarTooLarge' : 'avatarUploadError';
+        const uploadError = error?.response?.status === 413 ? 'avatarTooLarge' : 'avatarUploadError';
+        const message = remove ? 'avatarDeleteError' : uploadError;
         setAvatarError(message);
       }
     } finally {
       mutation.current = null;
-      if (!request.signal.aborted) setUploading(false);
+      if (!request.signal.aborted) setAvatarAction(null);
     }
   }
 
   function handleAvatarDialogChange(open) {
-    if (uploading) return;
+    if (avatarBusy) return;
     setAvatarError(null);
     setAvatarDialogOpen(open);
   }
@@ -161,9 +170,10 @@ function AccountProfile({ userId, accessToken }) {
   function handleAvatarDialogChangeComplete(open) {
     if (open) return;
     setAvatarSelection(null);
+    setConfirmAvatarDeletion(false);
     if (!avatarUpdated.current) return;
-    avatarUpdated.current = false;
-    showToast('success', t('profile.avatarUploaded'));
+    showToast('success', t(`profile.${avatarUpdated.current}`));
+    avatarUpdated.current = null;
   }
 
   function handleLogout() {
@@ -224,7 +234,7 @@ function AccountProfile({ userId, accessToken }) {
                 open={avatarDialogOpen}
                 onOpenChange={handleAvatarDialogChange}
                 onOpenChangeComplete={handleAvatarDialogChangeComplete}
-                disablePointerDismissal={uploading}
+                disablePointerDismissal={avatarBusy}
               >
                 <div className="relative">
                   <div className="relative grid size-28 place-items-center overflow-hidden rounded-full bg-[#c23b0b] text-4xl font-semibold text-white sm:size-32" aria-hidden="true">
@@ -247,7 +257,7 @@ function AccountProfile({ userId, accessToken }) {
                     <DialogTitle className="text-xl font-semibold">{t('profile.avatarUpload')}</DialogTitle>
                     <DialogDescription>{t('profile.avatarHint')}</DialogDescription>
                   </DialogHeader>
-                  <form className="grid gap-4" onSubmit={handleAvatarUpload} aria-busy={uploading}>
+                  <form className="grid gap-4" onSubmit={handleAvatarChange} aria-busy={avatarBusy}>
                     {avatarDisplayUrl && (
                       <img
                         key={avatarDisplayUrl}
@@ -272,7 +282,7 @@ function AccountProfile({ userId, accessToken }) {
                         className="peer sr-only"
                         type="file"
                         accept={avatarTypes.join(',')}
-                        disabled={uploading}
+                        disabled={avatarBusy || confirmAvatarDeletion}
                         onChange={handleAvatarSelection}
                       />
                       <label
@@ -288,7 +298,7 @@ function AccountProfile({ userId, accessToken }) {
                         type="button"
                         variant="destructive"
                         className="h-10 justify-self-center px-4"
-                        disabled={uploading}
+                        disabled={avatarBusy}
                         onClick={() => {
                           setAvatarSelection(null);
                           setAvatarError(null);
@@ -299,15 +309,38 @@ function AccountProfile({ userId, accessToken }) {
                         {t('profile.avatarRemoveSelection')}
                       </Button>
                     )}
+                    {profile.avatarUrl && !avatarSelection && (
+                      confirmAvatarDeletion ? (
+                        <div className="grid gap-2 rounded-lg border border-(--studio-line) p-3">
+                          <p className="text-sm">{t('profile.avatarDeleteConfirm')}</p>
+                          <div className="flex flex-wrap justify-end gap-2">
+                            <Button type="button" variant="outline" disabled={avatarBusy} onClick={() => {
+                              setConfirmAvatarDeletion(false);
+                              setAvatarError(null);
+                            }}>
+                              {t('profile.avatarDeleteCancel')}
+                            </Button>
+                            <Button type="button" variant="destructive" disabled={avatarBusy} onClick={(event) => handleAvatarChange(event, true)}>
+                              {t(avatarAction === 'delete' ? 'profile.avatarDeleting' : 'profile.avatarDelete')}
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <Button type="button" variant="destructive" className="h-10 justify-self-center px-4" disabled={avatarBusy} onClick={() => setConfirmAvatarDeletion(true)}>
+                          <Trash2 size={16} aria-hidden="true" />
+                          {t('profile.avatarDelete')}
+                        </Button>
+                      )
+                    )}
                     {avatarError && (
                       <p role="alert" className="text-sm text-[#ad3309] dark:text-[#ff986d]">{t(`profile.${avatarError}`)}</p>
                     )}
                     <div className="flex flex-wrap justify-end gap-2">
-                      <DialogClose render={<Button type="button" variant="outline" className="h-10" disabled={uploading} />}>
+                      <DialogClose render={<Button type="button" variant="outline" className="h-10" disabled={avatarBusy} />}>
                         {t('close')}
                       </DialogClose>
-                      <Button type="submit" className="h-10 bg-[#c23b0b] px-5 text-white hover:bg-[#a9310a]" disabled={uploading || !avatarSelection}>
-                        {t(uploading ? 'profile.avatarUploading' : 'profile.avatarConfirm')}
+                      <Button type="submit" className="h-10 bg-[#c23b0b] px-5 text-white hover:bg-[#a9310a]" disabled={avatarBusy || !avatarSelection}>
+                        {t(avatarAction === 'upload' ? 'profile.avatarUploading' : 'profile.avatarConfirm')}
                       </Button>
                     </div>
                   </form>

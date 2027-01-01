@@ -11,8 +11,10 @@ import ProfilePage from '@/pages/customer/ProfilePage';
 import ProjectsPage from '@/pages/customer/ProjectsPage';
 import ServicesPage, { ServiceDetailPage } from '@/pages/customer/ServicesPage';
 import TeamPage from '@/pages/customer/TeamPage';
+import AdminCreateStaffPage from '@/pages/dashboard/AdminCreateStaffPage';
 import AdminServiceDetailsPage from '@/pages/dashboard/AdminServiceDetailsPage';
 import AdminServicesPage from '@/pages/dashboard/AdminServicesPage';
+import AdminUsersPage from '@/pages/dashboard/AdminUsersPage';
 import DashboardPage, { DashboardSectionPage } from '@/pages/dashboard/DashboardPage';
 import StaffProfilePage from '@/pages/dashboard/StaffProfilePage';
 import NotFoundPage from '@/pages/errors/NotFoundPage';
@@ -48,6 +50,11 @@ export default function AppRouter() {
         <Route path={dashboardSectionLink('services')} element={<DashboardRoleGuard allowedRole="ADMIN" />}>
           <Route index element={<AdminServicesPage />} />
           <Route path=":serviceId" element={<AdminServiceDetailsPage />} />
+        </Route>
+        <Route element={<DashboardRoleGuard allowedRole="ADMIN" />}>
+          <Route path={dashboardSectionLink('customers')} element={<AdminUsersPage key="customers" role="CUSTOMER" />} />
+          <Route path={dashboardSectionLink('members')} element={<AdminUsersPage key="members" role="STAFF" />} />
+          <Route path={`${dashboardSectionLink('members')}/new`} element={<AdminCreateStaffPage />} />
         </Route>
         <Route path={routes.dashboardSection} element={<DashboardSectionPage />} />
       </Route>

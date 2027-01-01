@@ -1,6 +1,4 @@
 import aboutImage from '@/assets/images/about.png';
-import member1 from '@/assets/images/members/member-1.jpg';
-import member2 from '@/assets/images/members/member-2.jpg';
 
 const asset = (name) => `${import.meta.env.BASE_URL}studio/${name}`;
 
@@ -16,11 +14,3 @@ export const projects = [
   { id: 'amber', type: 'photo', image: asset('amber.jpg'), photos: [asset('amber-detail.jpg')] },
 ];
 
-export const members = [
-  { id: 'member-1', name: 'Nguyễn Tri Nhân', image: member1, work: ['midnight', 'amber'] },
-  { id: 'member-2', name: 'Akiraa', image: member2, work: ['still', 'amber'] },
-  { id: 'member-3', name: 'Trần Gia Huy', image: member2, work: ['midnight', 'still'] },
-  { id: 'member-4', name: 'Lê Minh Khang', image: member2, work: ['midnight'] },
-  { id: 'member-5', name: 'Phạm Mai Anh', image: member2, work: ['still', 'amber'] },
-  { id: 'member-6', name: 'Võ Quốc Bảo', image: member2, work: ['midnight', 'amber'] },
-];

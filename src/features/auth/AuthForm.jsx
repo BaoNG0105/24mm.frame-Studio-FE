@@ -25,7 +25,7 @@ const strengthLevels = [
   { label: 'strengthStrong', color: 'bg-emerald-600' },
 ];
 
-export default function AuthForm({ mode }) {
+export default function AuthForm({ mode, registration }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -39,7 +39,9 @@ export default function AuthForm({ mode }) {
   const inputClass = `${isRegister ? 'h-10' : 'h-12'} rounded-md border-[#d8cec2] bg-[#faf7f2] px-3 dark:border-[#51463d] dark:bg-[#211b16]`;
   const labelClass = `grid min-w-0 text-sm font-medium ${isRegister ? 'gap-1' : 'gap-2'}`;
   const otherMode = isRegister ? 'login' : 'register';
-  const title = t(`auth.${mode}.title`);
+  const title = registration?.title ?? t(`auth.${mode}.title`);
+  const description = registration ? registration.description : t(`auth.${mode}.description`);
+  const Title = registration ? 'h2' : 'h1';
   const passwordType = showPassword ? 'text' : 'password';
   const PasswordIcon = showPassword ? EyeOff : Eye;
   const passwordToggleLabel = t(showPassword ? 'auth.hidePassword' : 'auth.showPassword');
@@ -136,7 +138,8 @@ export default function AuthForm({ mode }) {
 
     try {
       if (isRegister) {
-        const user = await register({
+        const submitRegistration = registration?.submit ?? register;
+        const user = await submitRegistration({
           fullName: values.get('fullName').trim(),
           gender: values.get('gender') || undefined,
           dob: values.get('dob') || undefined,
@@ -150,8 +153,12 @@ export default function AuthForm({ mode }) {
           showToast('error', t('auth.requestError'));
           return;
         }
-        navigate(routes.login, { replace: true });
-        showToast('success', t('auth.registerSuccess'));
+        if (registration) {
+          registration.onSuccess(user);
+        } else {
+          navigate(routes.login, { replace: true });
+          showToast('success', t('auth.registerSuccess'));
+        }
         return;
       }
 
@@ -183,8 +190,8 @@ export default function AuthForm({ mode }) {
 
   return (
     <section aria-labelledby="auth-title" className={isRegister ? '@container' : undefined}>
-      <h1 id="auth-title" className={`font-serif font-bold tracking-tight ${isRegister ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'}`}>{title}</h1>
-      <p className={`${isRegister ? 'mt-2' : 'mt-3'} text-sm leading-relaxed ${mutedClass}`}>{t(`auth.${mode}.description`)}</p>
+      <Title id="auth-title" className={`font-serif font-bold tracking-tight ${isRegister ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'}`}>{title}</Title>
+      {description && <p className={`${isRegister ? 'mt-2' : 'mt-3'} text-sm leading-relaxed ${mutedClass}`}>{description}</p>}
 
       <form className={isRegister ? 'mt-5 grid items-start gap-3 @xs:grid-cols-2' : 'mt-8 grid gap-5'} aria-busy={submitting} noValidate onSubmit={handleSubmit}>
         {isRegister && (
@@ -329,12 +336,14 @@ export default function AuthForm({ mode }) {
         </Button>
       </form>
 
-      <p className={`${isRegister ? 'mt-4' : 'mt-6'} text-center text-sm ${mutedClass}`}>
-        {t(`auth.${mode}.switchPrompt`)}{' '}
-        <Link className="font-semibold text-[#ad3309] underline-offset-4 hover:underline dark:text-[#ff986d]" to={routes[otherMode]}>
-          {t(`auth.${otherMode}.title`)}
-        </Link>
-      </p>
+      {!registration && (
+        <p className={`${isRegister ? 'mt-4' : 'mt-6'} text-center text-sm ${mutedClass}`}>
+          {t(`auth.${mode}.switchPrompt`)}{' '}
+          <Link className="font-semibold text-[#ad3309] underline-offset-4 hover:underline dark:text-[#ff986d]" to={routes[otherMode]}>
+            {t(`auth.${otherMode}.title`)}
+          </Link>
+        </p>
+      )}
     </section>
   );
 }

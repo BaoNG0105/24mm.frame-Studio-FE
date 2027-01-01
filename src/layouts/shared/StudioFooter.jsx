@@ -1,7 +1,9 @@
 import { ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { sectionLink } from '@/constants/routes';
+import { routes, sectionLink } from '@/constants/routes';
+import { canAccessDashboard } from '@/features/dashboard/dashboardNavigation';
+import { useAuthStore } from '@/stores/authStore';
 import StudioBrand from './StudioBrand';
 
 const socialLinks = [
@@ -13,6 +15,7 @@ const socialLinks = [
 
 export default function StudioFooter({ topId = 'top' }) {
   const { t } = useTranslation();
+  const role = useAuthStore((state) => state.accessToken ? state.user?.role : undefined);
 
   return (
     <footer className="studio-footer">
@@ -51,9 +54,16 @@ export default function StudioFooter({ topId = 'top' }) {
           </ul>
         </nav>
         <small>© {new Date().getFullYear()} 24mm.frame Studio. {t('footer.rights')}</small>
-        <a className="studio-text-link" href={`#${topId}`}>
-          {t('footer.top')} <ArrowUp size={15} aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap items-center gap-3">
+          {canAccessDashboard(role) && (
+            <Link to={routes.dashboard} className="studio-text-link underline-offset-4 hover:underline">
+              {t('dashboard.title')}
+            </Link>
+          )}
+          <a className="studio-text-link" href={`#${topId}`}>
+            {t('footer.top')} <ArrowUp size={15} aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </footer>
   );
