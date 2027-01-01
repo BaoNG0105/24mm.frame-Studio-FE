@@ -54,6 +54,9 @@ export default {
     view: 'Xem hồ sơ {{name}}',
     back: 'Về đội ngũ',
     album: 'Tác phẩm',
+    loading: 'Đang tải danh sách đội ngũ…',
+    loadError: 'Không tải được danh sách đội ngũ. Vui lòng thử lại.',
+    empty: 'Hiện chưa có hồ sơ nhân viên công khai.',
     people: {
       'member-1': { role: 'Co-founder', bio: 'Tri Nhân phụ trách hình ảnh từ lúc lên ý tưởng đến khi bấm máy. Anh thích kể chuyện bằng ánh sáng tự nhiên, chuyển động máy và những chi tiết nhỏ trên trường quay.' },
       'member-2': { role: 'Nhiếp ảnh gia', bio: 'Akiraa làm việc với ảnh chân dung, thời trang và sản phẩm. Anh thường dùng ánh sáng đơn giản để làm nổi bật chất liệu và biểu cảm của nhân vật.' },
@@ -108,6 +111,7 @@ export default {
     comingSoon: 'Tính năng đang được phát triển',
     studioWebsite: 'Trang studio',
     items: {
+      'my-profile': { title: 'Hồ sơ của tôi', description: 'Xem và cập nhật hồ sơ công khai của bạn.' },
       revenue: { title: 'Doanh thu', description: 'Theo dõi doanh thu theo thời gian.' },
       members: { title: 'Thành viên', description: 'Quản lý đội ngũ và hồ sơ thành viên.' },
       customers: { title: 'Khách hàng', description: 'Quản lý hồ sơ và thông tin liên hệ.' },
@@ -116,6 +120,21 @@ export default {
       projects: { title: 'Dự án', description: 'Quản lý dự án và nội dung portfolio.' },
       reports: { title: 'Báo cáo', description: 'Xem tổng hợp hoạt động studio.' },
       settings: { title: 'Cài đặt', description: 'Quản lý cấu hình khu vực nội bộ.' },
+    },
+  },
+  staffProfile: {
+    editTitle: 'Chỉnh sửa hồ sơ công khai',
+    publicNotice: 'Chức vụ, tiểu sử và liên kết mạng xã hội sẽ hiển thị trên hồ sơ công khai của bạn.',
+    loadError: 'Không tải được hồ sơ nhân viên. Vui lòng thử lại.',
+    saveError: 'Không lưu được hồ sơ. Vui lòng kiểm tra thông tin và thử lại.',
+    saved: 'Đã cập nhật hồ sơ.',
+    saving: 'Đang lưu…',
+    fields: {
+      jobTitle: 'Chức vụ',
+      bio: 'Tiểu sử',
+      facebookUrl: 'Liên kết Facebook',
+      instagramUrl: 'Liên kết Instagram',
+      tiktokUrl: 'Liên kết TikTok',
     },
   },
   adminServices: {

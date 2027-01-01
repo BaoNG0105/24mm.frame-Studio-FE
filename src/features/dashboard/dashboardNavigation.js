@@ -1,6 +1,7 @@
-import { CalendarDays, Camera, ChartColumn, ChartNoAxesCombined, ContactRound, FolderOpen, Settings, UsersRound } from 'lucide-react';
+import { CalendarDays, Camera, ChartColumn, ChartNoAxesCombined, ContactRound, FolderOpen, Settings, UserRoundPen, UsersRound } from 'lucide-react';
 
 export const dashboardItems = [
+  { id: 'my-profile', icon: UserRoundPen },
   { id: 'revenue', icon: ChartNoAxesCombined },
   { id: 'members', icon: UsersRound },
   { id: 'customers', icon: ContactRound },

@@ -63,7 +63,11 @@ export default function DashboardLayout() {
   if (!user) return <Navigate to={routes.login} replace />;
   if (!canAccessDashboard(user.role)) return <Navigate to={routes.home} replace />;
 
-  const visibleItems = dashboardItems.filter(({ id }) => id !== 'services' || user.role === 'ADMIN');
+  const visibleItems = dashboardItems.filter(({ id }) => {
+    if (id === 'services') return user.role === 'ADMIN';
+    if (id === 'my-profile') return user.role === 'STAFF';
+    return true;
+  });
   const selected = visibleItems.find(({ id }) => id === sectionMatch?.params.section);
   const title = selected ? t(`dashboard.items.${selected.id}.title`) : t('dashboard.title');
   const backPath = serviceDetailMatch ? servicesPath : selected ? routes.dashboard : routes.home;

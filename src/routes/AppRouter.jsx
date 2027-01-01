@@ -14,12 +14,13 @@ import TeamPage from '@/pages/customer/TeamPage';
 import AdminServiceDetailsPage from '@/pages/dashboard/AdminServiceDetailsPage';
 import AdminServicesPage from '@/pages/dashboard/AdminServicesPage';
 import DashboardPage, { DashboardSectionPage } from '@/pages/dashboard/DashboardPage';
+import StaffProfilePage from '@/pages/dashboard/StaffProfilePage';
 import NotFoundPage from '@/pages/errors/NotFoundPage';
 import { useAuthStore } from '@/stores/authStore';
 
-function AdminServicesGuard() {
+function DashboardRoleGuard({ allowedRole }) {
   const role = useAuthStore((state) => state.user?.role);
-  return role === 'ADMIN' ? <Outlet /> : <Navigate to={routes.dashboard} replace />;
+  return role === allowedRole ? <Outlet /> : <Navigate to={routes.dashboard} replace />;
 }
 
 export default function AppRouter() {
@@ -41,7 +42,10 @@ export default function AppRouter() {
       </Route>
       <Route element={<DashboardLayout />}>
         <Route path={routes.dashboard} element={<DashboardPage />} />
-        <Route path={dashboardSectionLink('services')} element={<AdminServicesGuard />}>
+        <Route path={dashboardSectionLink('my-profile')} element={<DashboardRoleGuard allowedRole="STAFF" />}>
+          <Route index element={<StaffProfilePage />} />
+        </Route>
+        <Route path={dashboardSectionLink('services')} element={<DashboardRoleGuard allowedRole="ADMIN" />}>
           <Route index element={<AdminServicesPage />} />
           <Route path=":serviceId" element={<AdminServiceDetailsPage />} />
         </Route>

@@ -60,6 +60,9 @@ export default {
     view: 'View {{name}}’s profile',
     back: 'Back to the team',
     album: 'Work',
+    loading: 'Loading the team…',
+    loadError: 'Could not load the team. Please try again.',
+    empty: 'There are no public staff profiles yet.',
     people: {
       'member-1': { role: 'Co-founder', bio: 'Tri Nhan leads the visual side of a project from concept to camera. He likes to tell stories through natural light, camera movement and small details on set.' },
       'member-2': { role: 'Photographer', bio: 'Akiraa works across portraiture, fashion and product photography. He uses simple lighting to draw attention to texture and expression.' },
@@ -114,6 +117,7 @@ export default {
     comingSoon: 'This feature is in development',
     studioWebsite: 'Studio website',
     items: {
+      'my-profile': { title: 'My profile', description: 'View and update your public profile.' },
       revenue: { title: 'Revenue', description: 'Track revenue over time.' },
       members: { title: 'Team members', description: 'Manage your team and member profiles.' },
       customers: { title: 'Customers', description: 'Manage customer profiles and contact details.' },
@@ -122,6 +126,21 @@ export default {
       projects: { title: 'Projects', description: 'Manage projects and portfolio content.' },
       reports: { title: 'Reports', description: 'See a summary of studio activity.' },
       settings: { title: 'Settings', description: 'Manage the internal workspace settings.' },
+    },
+  },
+  staffProfile: {
+    editTitle: 'Edit public profile',
+    publicNotice: 'Your job title, bio, and social links appear on your public profile.',
+    loadError: 'Could not load your staff profile. Please try again.',
+    saveError: 'Could not save your profile. Please check your details and try again.',
+    saved: 'Profile updated.',
+    saving: 'Saving…',
+    fields: {
+      jobTitle: 'Job title',
+      bio: 'Bio',
+      facebookUrl: 'Facebook link',
+      instagramUrl: 'Instagram link',
+      tiktokUrl: 'TikTok link',
     },
   },
   adminServices: {
