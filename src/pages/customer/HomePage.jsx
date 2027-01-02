@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import heroSvg from '@/assets/images/hero-effect.svg?raw';
 import heroSvgUrl from '@/assets/images/hero-effect.svg';
 import { PageLoader } from '@/components/ui/page-loader';
-import { projects, studio } from '@/features/portfolio/content';
+import { partners, projects, studio } from '@/features/portfolio/content';
 import { PortfolioGallery } from '@/features/portfolio/PortfolioGallery';
 import { ServicesSection } from './ServicesPage';
 import { TeamSection } from './TeamPage';
@@ -141,6 +141,41 @@ function About() {
   );
 }
 
+function Process() {
+  const { t } = useTranslation();
+  const steps = t('process.steps', { returnObjects: true });
+
+  return (
+    <section id="process" aria-labelledby="studio-process-title" className="isolate bg-[#141210] py-[clamp(62px,8vw,116px)] text-[#faf2e8] [--studio-accent:#ffa479] [--studio-muted:#d6c8bd]">
+      <div className="studio-container">
+        <div className="text-center">
+          <p className="studio-eyebrow justify-center">{t('process.label')}</p>
+          <h2 id="studio-process-title" className="studio-display">
+            {t('process.title')} <em className="block">{t('process.emphasis')}</em>
+          </h2>
+          <p className="studio-description mx-auto">{t('process.description')}</p>
+        </div>
+        <ol role="list" className="mt-10 grid [--process-gap:1.75rem] lg:mt-14 lg:grid-cols-4 lg:gap-(--process-gap)">
+          {steps.map(({ title, description }, index) => (
+            <li key={title} className="relative grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-4 pb-7 last:pb-0 lg:block lg:pb-0">
+              {index < steps.length - 1 && (
+                <span aria-hidden="true" className="absolute top-6 left-6 h-full w-px bg-[#ffa479]/45 lg:h-px lg:w-[calc(100%+var(--process-gap))]" />
+              )}
+              <span aria-hidden="true" className="relative z-10 grid size-12 place-items-center rounded-full border border-[#ffa479]/60 bg-[#211b16] font-mono text-sm font-semibold text-(--studio-accent) motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:scale-115">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div className="min-w-0 pt-1 lg:mt-5 lg:pt-0">
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-(--studio-muted) sm:text-base">{description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function Work() {
   const { t } = useTranslation();
 
@@ -159,11 +194,48 @@ function Work() {
   );
 }
 
+function Partners() {
+  const { t } = useTranslation();
+
+  function renderCards(duplicate = false) {
+    return partners.map(({ image, href }, index) => (
+      <li key={href}>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t('partners.view', { number: index + 1 })}
+          tabIndex={duplicate ? -1 : undefined}
+          className="block overflow-hidden rounded-xl border border-(--studio-line) bg-(--studio-paper) hover:border-(--studio-accent)"
+        >
+          <img src={image} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+        </a>
+      </li>
+    ));
+  }
+
+  return (
+    <section id="partners" className="bg-(--studio-warm) py-[clamp(62px,8vw,116px)]" aria-labelledby="studio-partners-title">
+      <div className="studio-container">
+        <p className="studio-eyebrow">{t('partners.label')}</p>
+        <h2 id="studio-partners-title" className="studio-display">{t('partners.title')} <em>{t('partners.emphasis')}</em></h2>
+        <p className="studio-description">{t('partners.description')}</p>
+        <div className="studio-reviews-strip group has-focus-visible:overflow-x-auto!">
+          <div className="studio-reviews-track group-has-focus-visible:animate-none!">
+            <ul className="studio-reviews-list">{renderCards()}</ul>
+            <ul className="studio-reviews-list group-has-focus-visible:hidden!" aria-hidden="true">{renderCards(true)}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Reviews() {
   const { t } = useTranslation();
   const cards = sampleReviews.map(({ id, name, rating }) => (
     <li key={id}>
-      <figure className="flex h-full flex-col gap-4 rounded-xl border border-(--studio-line) bg-(--studio-warm) p-6">
+      <figure className="flex h-full flex-col gap-4 rounded-xl border border-(--studio-line) bg-(--studio-paper) p-6">
         <div className="flex gap-1 text-(--studio-accent)" role="img" aria-label={t('reviews.rating', { rating })}>
           {[1, 2, 3, 4, 5].map((star) => (
             <Star key={star} size={16} aria-hidden="true" className={star <= rating ? 'fill-current' : 'opacity-40'} />
@@ -210,5 +282,5 @@ function Contact() {
 }
 
 export default function HomePage() {
-  return <><Hero /><About /><ServicesSection /><Work /><TeamSection /><Reviews /><Contact /></>;
+  return <><Hero /><About /><Process /><ServicesSection /><Work /><Partners /><TeamSection /><Reviews /><Contact /></>;
 }

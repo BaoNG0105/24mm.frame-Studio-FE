@@ -17,6 +17,30 @@ export default {
     caption: 'Hậu trường tại 24mm.frame Studio',
     services: ['Quay phim', 'Nhiếp ảnh', 'Hậu kỳ'],
   },
+  process: {
+    label: 'QUY TRÌNH',
+    title: 'Từ ý tưởng đầu tiên',
+    emphasis: 'đến khung hình hoàn chỉnh.',
+    description: 'Để giữ trọn tinh thần của câu chuyện, tụi mình cùng bạn thống nhất những điều quan trọng ở từng bước, từ lúc nhận brief đến khi bàn giao.',
+    steps: [
+      {
+        title: 'Tiếp nhận brief & tư vấn',
+        description: 'Tụi mình lắng nghe câu chuyện bạn muốn kể, rồi cùng chốt mục tiêu, phong cách, phạm vi công việc, ngân sách và thời gian bàn giao.',
+      },
+      {
+        title: 'Lên concept & chuẩn bị',
+        description: 'Đội ngũ xây dựng moodboard, lên danh sách cảnh quay và chuẩn bị bối cảnh, ánh sáng, thiết bị, đạo cụ hoặc nhân sự theo concept đã thống nhất.',
+      },
+      {
+        title: 'Quay & chụp',
+        description: 'Ê-kíp ghi hình theo kế hoạch và cùng bạn xem nhanh những khung hình quan trọng để điều chỉnh ngay tại hiện trường khi cần.',
+      },
+      {
+        title: 'Hậu kỳ & bàn giao',
+        description: 'Tụi mình chọn ảnh, chỉnh màu hoặc dựng phim, gửi bản xem trước để nhận góp ý, rồi bàn giao file hoàn chỉnh theo định dạng và thời hạn đã thống nhất.',
+      },
+    ],
+  },
   services: {
     label: 'DỊCH VỤ',
     title: 'Từ sân trường',
@@ -45,6 +69,13 @@ export default {
       still: { title: 'Khoảng lặng', description: 'Bộ ảnh thời trang khai thác đường nét, bóng đổ và cử chỉ.' },
       amber: { title: 'Hổ phách', description: 'Ánh sáng cuối ngày trên thủy tinh và đá trong một bộ ảnh sản phẩm.' },
     },
+  },
+  partners: {
+    label: 'ĐỐI TÁC',
+    title: 'Những lần',
+    emphasis: 'cùng kể chuyện.',
+    description: 'Mỗi dự án là dịp để tụi mình cùng các nhãn hàng và đội ngũ sáng tạo biến ý tưởng thành hình ảnh. Bấm vào ảnh để xem câu chuyện đằng sau từng lần hợp tác.',
+    view: 'Xem dự án hợp tác {{number}} trên Facebook',
   },
   team: {
     label: 'ĐỘI NGŨ',

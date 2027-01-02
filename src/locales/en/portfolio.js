@@ -23,6 +23,30 @@ export default {
     caption: 'Behind the scenes at 24mm.frame Studio',
     services: ['Filmmaking', 'Photography', 'Post-production'],
   },
+  process: {
+    label: 'OUR PROCESS',
+    title: 'From the first idea',
+    emphasis: 'to the final frame.',
+    description: 'To stay true to your story, we agree on the decisions that matter at each step, from the first brief to final delivery.',
+    steps: [
+      {
+        title: 'Brief & consultation',
+        description: 'We listen to the story you want to tell and agree on the goals, style, scope, budget, and delivery date.',
+      },
+      {
+        title: 'Concept & preparation',
+        description: 'We put together a mood board and shot list, then plan the location, lighting, equipment, props, and crew the concept calls for.',
+      },
+      {
+        title: 'Photo & video shoot',
+        description: 'Our crew follows the shoot plan and reviews key shots with you on set so we can make adjustments as needed.',
+      },
+      {
+        title: 'Post-production & delivery',
+        description: 'We select and retouch photos or edit the film, share a preview for feedback, and deliver the finished files in the agreed formats and on schedule.',
+      },
+    ],
+  },
   services: {
     label: 'SERVICES',
     title: 'From campus',
@@ -51,6 +75,13 @@ export default {
       still: { title: 'Stillness', description: 'A fashion editorial exploring shape, shadow and gesture.' },
       amber: { title: 'Amber', description: 'Late afternoon light on glass and stone in a product photography study.' },
     },
+  },
+  partners: {
+    label: 'PARTNERS',
+    title: 'Stories',
+    emphasis: 'we tell together.',
+    description: 'We work with brands and creative teams to turn ideas into images. Open any photo to see the story behind the collaboration.',
+    view: 'View collaboration {{number}} on Facebook',
   },
   team: {
     label: 'THE TEAM',

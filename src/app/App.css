@@ -165,6 +165,7 @@
 
 .studio-about, .studio-work, .studio-team, .studio-contact { padding-block: clamp(62px, 8vw, 116px); }
 .studio-about { background: var(--studio-warm); }
+#services, #reviews { background: var(--studio-warm); }
 .studio-about-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(28px, 5vw, 80px); }
 .studio-about .studio-display { text-wrap: wrap; }
 .studio-services { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
@@ -190,7 +191,7 @@
 .studio-project-caption svg, .studio-member-caption svg { flex: none; }
 .studio-project:hover .studio-project-caption, .studio-member-card:hover .studio-member-caption { color: var(--studio-accent); }
 
-.studio-team { background: var(--studio-warm); }
+.studio-work, .studio-team { background: var(--studio-paper); }
 .studio-team .studio-display { text-wrap: initial; }
 .studio-team-grid { margin-top: 33px; }
 .studio-team-marquee {
