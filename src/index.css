@@ -22,6 +22,25 @@ body {
   min-width: 320px;
 }
 
+@media (any-pointer: fine) {
+  body {
+    --studio-cursor: url("./assets/icons/aperture-cursor.svg") 16 16;
+    cursor: var(--studio-cursor), auto;
+  }
+
+  :is(
+    a[href], button, [role="button"], [role="link"], [role="tab"], [role^="menuitem"], .cursor-pointer
+  ):not(:disabled, [aria-disabled="true"], .cursor-not-allowed, .cursor-zoom-in, .cursor-zoom-out, .cursor-grab, .cursor-grabbing) {
+    cursor: var(--studio-cursor), pointer;
+  }
+
+  :is(
+    input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="tel"], [type="url"], [type="number"]), textarea, [contenteditable="true"]
+  ):not(:disabled) {
+    cursor: text;
+  }
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', sans-serif;
